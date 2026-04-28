@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EXCUSE-O-MATIC v1.0</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=VT323&family=MS+Pixel&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #008080;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            font-family: 'MS Pixel', monospace;
+        }
+
+        .window {
+            background: #c0c0c0;
+            border: 3px solid #000;
+            box-shadow:
+                inset 1px 1px #dfdfdf,
+                inset -1px -1px #0a0a0a,
+                4px 4px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .title-bar {
+            background: linear-gradient(90deg, #000080, #1084d0);
+            color: white;
+            padding: 3px 5px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .title-bar-controls button {
+            background: #c0c0c0;
+            border: 2px solid;
+            border-color: #fff #808080 #808080 #fff;
+            width: 16px;
+            height: 14px;
+            font-size: 10px;
+            margin-left: 2px;
+            cursor: pointer;
+        }
+
+        .window-body {
+            padding: 16px;
+            background: #c0c0c0;
+        }
+
+        .retro-label {
+            font-size: 12px;
+            margin-bottom: 4px;
+            color: #000;
+        }
+
+        .output-box {
+            background: #000;
+            color: #00ff00;
+            font-family: 'VT323', monospace;
+            padding: 12px;
+            margin: 12px 0;
+            min-height: 80px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-size: 20px;
+            border: 2px inset #808080;
+            overflow-y: auto;
+            max-height: 150px;
+        }
+
+        .blink {
+            animation: blink 1s infinite;
+            color: #ffff00;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .retro-button {
+            background: #c0c0c0;
+            border: 2px solid;
+            border-color: #fff #808080 #808080 #fff;
+            padding: 6px 16px;
+            font-family: 'MS Pixel', monospace;
+            font-size: 12px;
+            cursor: pointer;
+            color: #000;
+        }
+
+        .retro-button:active {
+            border-color: #808080 #fff #fff #808080;
+            transform: translate(1px, 1px);
+        }
+
+        .retro-button:hover {
+            background: #d4d4d4;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 14px;
+            height: 14px;
+            accent-color: #008080;
+        }
+
+        .status-bar {
+            background: #c0c0c0;
+            border-top: 1px solid #808080;
+            padding: 3px 5px;
+            font-size: 11px;
+            color: #404040;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 10px;
+            color: #666;
+            margin-top: 8px;
+            font-style: italic;
+        }
+
+        @media (max-width: 500px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+            .button-group {
+                flex-direction: column;
+            }
+            .retro-button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="window">
+        <div class="title-bar">
+            <span>EXCUSE-O-MATIC v1.0 - Professional Excuse Generator</span>
+            <div class="title-bar-controls">
+                <button title="Minimize">_</button>
+                <button title="Maximize">□</button>
+                <button title="Close" onclick="alert('Nice try! This program is too useful to close.')">×</button>
+            </div>
+        </div>
+
+        <div class="window-body">
+            <div class="retro-label">Your professionally-crafted excuse:</div>
+            <div class="output-box" id="output">
+<span class="blink">_</span>            </div>
+
+            <div class="button-group">
+                <button class="retro-button" onclick="generate()">🎲 Generate Excuse</button>
+                <button class="retro-button" onclick="copyToClipboard()">📋 Copy to Clipboard</button>
+                <button class="retro-button" onclick="speak()">🔊 Read Aloud</button>
+                <button class="retro-button" onclick="toggleSound()">🔇 Sound: <span id="soundStatus">ON</span></button>
+            </div>
+
+            <div class="retro-label" style="margin-top:16px;">Excuse Category:</div>
+            <select id="category" class="retro-select" style="width:100%; padding:4px; font-family:'MS Pixel',monospace; font-size:12px; margin-bottom:10px; background:#c0c0c0; border:2px solid; border-color:#808080 #fff #fff #808080;" onchange="generate()">
+                <option value="all">🎭 All Categories</option>
+                <option value="classic">🏛️ Classic (Timeless)</option>
+                <option value="technical">⚙️ Technical Jargon</option>
+                <option value="environment">🌍 Environmental</option>
+                <option value="personal">👤 Personal/Medical</option>
+                <option value="corporate">🏢 Corporate Nonsense</option>
+                <option value="thirdparty">📦 Third-Party Issues</option>
+                <option value="scope">🎯 Scope Creep</option>
+            </select>
+
+            <div class="options">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="includeClient" onchange="generate()">
+                    <label for="includeClient">Mention "the client"</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="includeDeadline" onchange="generate()">
+                    <label for="includeDeadline">Add deadline drama</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="includeBuzzwords" checked onchange="generate()">
+                    <label for="includeBuzzwords">Buzzwords enabled</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="includeApology" checked onchange="generate()">
+                    <label for="includeApology">Add apologetic tone</label>
+                </div>
+            </div>
+
+            <div class="footer">
+                Made with ☕ and ✨ by KiloClaw | "It's not a bug, it's an undocumented feature"
+            </div>
+        </div>
+
+        <div class="status-bar" id="status">
+            Ready | Excuses generated: <span id="count">0</span> | <span id="msg"></span>
+        </div>
+    </div>
+
+    <script>
+        const categories = {
+            classic: [
+                "It works on my machine.",
+                "I didn't change anything, I swear!",
+                "That's weird...",
+                "It was working yesterday.",
+                "You must have changed something.",
+                "I need more coffee to debug this.",
+                "The compiler is broken.",
+                "Git ate my code.",
+                "It's a feature, not a bug.",
+                "I can't reproduce that.",
+                "The requirements keep changing.",
+                "The internet was down.",
+                "My cat walked on the keyboard.",
+                "I was about to commit that.",
+                "The build is broken again.",
+                "We need to refactor first.",
+                "Let me just squash these commits.",
+                "I need to setup my dev environment.",
+                "The dependency is deprecated.",
+                "We need to upgrade everything."
+            ],
+            technical: [
+                "There's a race condition in the async initialization.",
+                "The event loop is blocked by a microtask queue buildup.",
+                "We're experiencing heap fragmentation in the V8 engine.",
+                "The CDN edge cache is stale by 48 hours.",
+                "There's a memory leak in the native module.",
+                "The TLS handshake is timing out.",
+                "We've hit the file descriptor limit.",
+                "The database connection pool is exhausted.",
+                "It's a garbage collection pause issue.",
+                "The WebSocket connection is being rate-limited.",
+                "We're hitting the API's burst rate limit.",
+                "The DNS TTL hasn't expired yet.",
+                "There's a CORS preflight cache issue.",
+                "The service worker intercept is misconfigured.",
+                "We need to bump the kernel parameters.",
+                "The Node.js event loop lag is above 100ms.",
+                "We're experiencing thundering herd on the cache.",
+                "The request is being filtered by WAF rules.",
+                "There's a ProtoBuf deserialization error.",
+                "The SSL certificate chain is incomplete."
+            ],
+            environment: [
+                "My monitor has blue light filter on, can't see properly.",
+                "The office AC is too cold, my fingers are slow.",
+                "My ergonomic chair is misadjusted.",
+                "The standing desk is stuck at standing height.",
+                "The noise-cancelling headphones battery died.",
+                "The kitchen coffee machine is broken.",
+                "There's a weird smell in the office I can't focus.",
+                "My wireless mouse battery is at 3%.",
+                "The office plants need watering, it's distracting.",
+                "The sunlight glare on my screen is intense.",
+                "My mechanical keyboard switches need lubing.",
+                "The office pet is demanding attention.",
+                "I'm hangry — the snacks are gone.",
+                "The thermostat is fighting with the server room cooling.",
+                "My water bottle is empty and I'm dehydrated.",
+                "The conference room is booked and I need quiet.",
+                "My eyes are tired from back-to-back Zoom calls.",
+                "The standing desk converter is squeaky."
+            ],
+            personal: [
+                "I have a dentist appointment (the whole day).",
+                "My back is spasming — I can barely sit.",
+                "I'm experiencing technical difficulties with my home internet.",
+                "My child's school called — emergency pickup.",
+                "I'm having an allergic reaction to something.",
+                "My eyes are twitching — need to rest them.",
+                "I have a mysterious rash that needs a doctor.",
+                "My pet is sick and needs emergency care.",
+                "I'm sleep-deprived from a deadline last night.",
+                "I pulled my back getting out of bed.",
+                "My phone screen cracked and I can't see notifications.",
+                "I'm waiting for a delivery that requires signature.",
+                "I have food poisoning from the cafeteria.",
+                "I'm experiencing burnout and need a mental health day.",
+                "My voice is gone — laryngitis.",
+                "I have a fever and am following protocol.",
+                "My medication makes me drowsy.",
+                "I need to care for a sick family member."
+            ],
+            corporate: [
+                "We need to align on the OKRs first.",
+                "Let's circle back after the all-hands.",
+                "We're blocked on legal review.",
+                "We need to get stakeholder buy-in.",
+                "We're waiting on budget approval.",
+                "We need to run this by compliance.",
+                "We're in a quiet period due to the acquisition.",
+                "We need to update the risk register.",
+                "We're waiting on the security audit results.",
+                "We need to table this until Q3.",
+                "We're aligning on the go-to-market strategy.",
+                "We need to finalize the KPI dashboard.",
+                "This requires exec sponsorship.",
+                "We're in a regulatory blackout period.",
+                "We need to socialize this with the wider org.",
+                "We're waiting on the vendor to respond to our RFP.",
+                "This requires a change control board review.",
+                "We need to update the RFC.",
+                "We're blocked on the data governance committee.",
+                "We need to run a pilot program first."
+            ],
+            thirdparty: [
+                "AWS is having an outage in us-east-1.",
+                "Stripe's API is returning 429s.",
+                "The payment processor's webhook is down.",
+                "The email service provider is in maintenance.",
+                "The mapping API vendor changed their pricing.",
+                "The SMS gateway provider is rate-limiting us.",
+                "The background check vendor lost our paperwork.",
+                "The hosting provider's network is congested.",
+                "The CDN is misconfigured by their ops team.",
+                "The third-party analytics script is blocking.",
+                "The font provider's CDN is slow.",
+                "The CI/CD vendor is experiencing degraded performance.",
+                "The database-as-a-service is having replica lag.",
+                "The authentication provider's token service is down.",
+                "The push notification service is unreachable.",
+                "The PDF generation API is returning malformed documents."
+            ],
+            scope: [
+                "The client added new requirements mid-sprint.",
+                "The product owner wants to 'just tweak' the whole UI.",
+                "We discovered a new edge case that changes everything.",
+                "Stakeholders want to 'think bigger' now.",
+                "The UX research revealed we need to redesign the flow.",
+                "The legal team added 12 new compliance requirements.",
+                "The accessibility audit found fundamental issues.",
+                "Internationalization requirements weren't considered.",
+                "The performance budget was doubled retroactively.",
+                "We need to support legacy browsers now.",
+                "The security team found a critical vulnerability in the architecture.",
+                "The data retention policy changed last week.",
+                "We need to integrate with a legacy system we didn't know about.",
+                "The client wants to change the color scheme globally.",
+                "We need to implement dark mode.",
+                "The analytics team wants event tracking on everything.",
+                "The SEO expert says we need to restructure all URLs."
+            ]
+        };
+
+        let soundEnabled = true;
+        let count = 0;
+
+        function generate() {
+            const output = document.getElementById('output');
+            const category = document.getElementById('category').value;
+            const includeClient = document.getElementById('includeClient').checked;
+            const includeDeadline = document.getElementById('includeDeadline').checked;
+            const includeBuzzwords = document.getElementById('includeBuzzwords').checked;
+            const includeApology = document.getElementById('includeApology').checked;
+
+            let excuseParts = [];
+            let excuse = '';
+
+            if (includeApology) {
+                const apologies = [
+                    "I'm sorry, but ",
+                    "Apologies, however ",
+                    "My bad — ",
+                    "Unfortunately, ",
+                    "To be transparent, ",
+                    "I gotta be honest: "
+                ];
+                excuseParts.push(apologies[Math.floor(Math.random() * apologies.length)]);
+            }
+
+            let pool = [];
+            if (category === 'all') {
+                Object.values(categories).forEach(list => pool = pool.concat(list));
+            } else {
+                pool = categories[category] || categories.classic;
+            }
+
+            let baseExcuse = pool[Math.floor(Math.random() * pool.length)];
+
+            if (includeClient) {
+                const prefixes = [
+                    "The client ",
+                    "Our client ",
+                    "The stakeholder ",
+                    "The product owner "
+                ];
+                baseExcuse = prefixes[Math.floor(Math.random() * prefixes.length)] + baseExcuse.charAt(0).toLowerCase() + baseExcuse.slice(1);
+            }
+
+            if (includeDeadline) {
+                const deadlineAddons = [
+                    " — and we have a hard deadline in 2 hours.",
+                    " — which means we'll miss the sprint goal.",
+                    " — so the release will be delayed.",
+                    " — affecting the go-live date.",
+                    " — and the client expects this yesterday.",
+                    " — pushing the launch by at least a week."
+                ];
+                baseExcuse += deadlineAddons[Math.floor(Math.random() * deadlineAddons.length)];
+            }
+
+            if (includeBuzzwords) {
+                const buzzwordSets = [
+                    [" We need to leverage synergies.", " Let's circle back on the paradigm shift."],
+                    [" It's about moving the needle on core KPIs.", " We should double-click on the value prop."],
+                    [" This touches the core tech stack.", " It's a platform-level concern."],
+                    [" We need to peel the onion on this.", " Let's take this offline."],
+                    [" This needs a bottoms-up analysis.", " It's top-of-mind for leadership."]
+                ];
+                const chosen = buzzwordSets[Math.floor(Math.random() * buzzwordSets.length)];
+                baseExcuse += chosen[Math.floor(Math.random() * chosen.length)];
+            }
+
+            excuse = excuseParts.join('') + baseExcuse;
+
+            output.innerHTML = excuse.replace(/\n/g, '<br>');
+            count++;
+            document.getElementById('count').textContent = count;
+
+            playSound('type');
+            document.getElementById('msg').textContent = 'Excuse generated successfully!';
+            setTimeout(() => {
+                document.getElementById('msg').textContent = '';
+            }, 3000);
+        }
+
+        function copyToClipboard() {
+            const text = document.getElementById('output').innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                playSound('success');
+                document.getElementById('msg').textContent = '✓ Copied to clipboard!';
+                setTimeout(() => {
+                    document.getElementById('msg').textContent = '';
+                }, 2000);
+            });
+        }
+
+        function speak() {
+            const text = document.getElementById('output').innerText;
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 0.9;
+            utterance.pitch = 0.8;
+            speechSynthesis.speak(utterance);
+            playSound('speak');
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundStatus').textContent = soundEnabled ? 'ON' : 'OFF';
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+
+            if (type === 'type') {
+                oscillator.frequency.setValueAtTime(800, now);
+                oscillator.frequency.exponentialRampToValueAtTime(300, now + 0.05);
+                gainNode.gain.setValueAtTime(0.05, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+                oscillator.start(now);
+                oscillator.stop(now + 0.05);
+            } else if (type === 'success') {
+                oscillator.frequency.setValueAtTime(523, now);
+                oscillator.frequency.setValueAtTime(659, now + 0.1);
+                oscillator.frequency.setValueAtTime(784, now + 0.2);
+                gainNode.gain.setValueAtTime(0.1, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                oscillator.start(now);
+                oscillator.stop(now + 0.3);
+            } else if (type === 'speak') {
+                oscillator.frequency.setValueAtTime(440, now);
+                gainNode.gain.setValueAtTime(0.05, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                oscillator.start(now);
+                oscillator.stop(now + 0.1);
+            }
+        }
+
+        // Typing animation on load
+        window.onload = () => {
+            setTimeout(generate, 500);
+        };
+
+        // Easter egg: Konami code
+        let konami = [];
+        const secret = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+        window.addEventListener('keydown',(e)=>{
+            konami.push(e.key);
+            if(konami.slice(-secret.length).join('').includes(secret.join(''))){
+                alert('🎮 Cheat code activated! All excuses now include "I was refactoring the whole codebase."');
+                konami = [];
+            }
+        });
+    </script>
+</body>
+</html>
